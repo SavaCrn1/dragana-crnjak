@@ -1,0 +1,25 @@
+# Render Blueprint: runs the gallery and studio editor (preview.py --serve).
+# The editor's saved content lives on the attached disk, so edits survive
+# restarts and redeploys. Set ADMIN_PASSWORD_HASH in the Render dashboard:
+# copy the value from the local .env file (never commit .env).
+services:
+  - type: web
+    name: dragana-crnjak
+    runtime: python
+    plan: starter
+    buildCommand: "echo No build step"
+    startCommand: "python -I -B preview.py --serve"
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.4"
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+      - key: DATA_DIR
+        value: /var/data
+      - key: NOINDEX
+        value: "1"
+    disk:
+      name: content
+      mountPath: /var/data
+      sizeGB: 1

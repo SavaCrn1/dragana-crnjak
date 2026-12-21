@@ -1,6 +1,5 @@
 'use strict';
 // The original archive stays unchanged. Local edits are applied by artwork id.
-const isStudio=['localhost','127.0.0.1'].includes(location.hostname);
 const editor=!!document.getElementById('editor');
 let site, fileRevision, serverEditable;
 function safeUrl(value){
@@ -16,7 +15,8 @@ async function boot(){
   const r=await fetch('content.json',{cache:'no-store'});
   if(!r.ok)throw Error('Cannot load content.json');
   site=await r.json();fileRevision=site.revision;
-  serverEditable=isStudio&&r.headers.get('X-Portfolio-Editor')==='local';
+  // Only the gallery server (preview.py) sends this header, and only for its own addresses.
+  serverEditable=r.headers.get('X-Portfolio-Editor')==='local';
   if(site.cv)resume.splice(0,resume.length,...site.cv);
   if(Array.isArray(site.works))works.splice(0,works.length,...site.works);
   else{

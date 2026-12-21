@@ -21,7 +21,7 @@ gate();
 async function gate(){
   if(!serverEditable){
     sessionStorage.removeItem('dc-admin');
-    $('login').hidden=false;$('login-form').innerHTML='<h1>Studio editor</h1><p>The editor works on the studio computer. Open <strong>Start-Gallery</strong> there, then use <strong>Log in</strong> at the bottom of the page.</p><a class="btn" href="./">Back to the website</a>';
+    $('login').hidden=false;$('login-form').innerHTML='<h1>Studio editor</h1><p>The editor isn’t available at this address. Use the website address you were given for editing, or open <strong>Start-Gallery</strong> on the studio computer.</p><a class="btn" href="./">Back to the website</a>';
     return;
   }
   const r=await fetch('api/session',{cache:'no-store'}).catch(()=>null);
@@ -43,7 +43,7 @@ async function gate(){
         ?'Too many wrong tries. Wait '+Math.ceil(+res.headers.get('Retry-After')/60||15)+' minutes and try again.'
         :'Login is not set up on this computer yet (error '+res.status+').';
       $('password').select();
-    }catch{$('login-error').textContent='Could not reach the studio gallery. Is Start-Gallery still open?'}
+    }catch{$('login-error').textContent='Could not reach the website. Check your internet connection and try again.'}
     finally{button.disabled=false}
   };
 }
@@ -164,7 +164,7 @@ function startEditor(){
     $('save').disabled=!dirty||writing;$('undo').disabled=!dirty||writing;
   }
   function storageNote(){
-    $('storage-note').textContent='Save changes updates the website files on this computer straight away. Publish the dist folder to put them online. Download the site file now and then to keep a backup.';
+    $('storage-note').textContent='Save changes updates the website straight away. Download the site file now and then to keep a backup.';
   }
   addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 
@@ -467,7 +467,7 @@ function startEditor(){
       dirty=false;state();
       return true;
     }catch(err){
-      state(err.message==='Failed to fetch'?'Could not reach the studio gallery. Is Start-Gallery still open? Your changes are still here.':err.message,'error');
+      state(err.message==='Failed to fetch'?'Could not reach the website. Check your internet connection, then click Save again. Your changes are still here.':err.message,'error');
       return false;
     }finally{writing=false;$('desk').inert=false;$('save').disabled=$('undo').disabled=!dirty}
   }

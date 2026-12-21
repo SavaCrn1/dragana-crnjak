@@ -1,4 +1,14 @@
-"""Preview the portfolio on this computer. Close the terminal to stop."""
+"""Preview the portfolio on this computer. Close the terminal to stop.
+
+Hosted mode (python preview.py --serve) runs the same site and studio editor on a
+web host. It reads these settings from the environment:
+  PORT                 port to listen on (set by the host)
+  PUBLIC_HOST          the site's public host name, e.g. dragana.onrender.com
+                       (RENDER_EXTERNAL_HOSTNAME is used when this is not set)
+  ADMIN_PASSWORD_HASH  scrypt hash from  python preview.py --set-password  (.env)
+  DATA_DIR             folder on a persistent disk for content.json
+  NOINDEX=1            ask search engines not to index the site
+"""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -16,10 +26,20 @@ import time
 from getpass import getpass
 
 ROOT = Path(__file__).resolve().parent / "dist"
-PORT = int(sys.argv[sys.argv.index('--port')+1]) if '--port' in sys.argv else 4173
+HOSTED = '--serve' in sys.argv
+PORT = (int(os.environ.get('PORT', '10000')) if HOSTED else
+        int(sys.argv[sys.argv.index('--port')+1]) if '--port' in sys.argv else 4173)
 URL = f"http://localhost:{PORT}/"
 WRITE_LOCK = threading.Lock()
-HOSTS = {f'localhost:{PORT}', f'127.0.0.1:{PORT}'}
+# Host header -> the origin that the site's own pages send with their requests.
+ORIGINS = {f'localhost:{PORT}': f'http://localhost:{PORT}', f'127.0.0.1:{PORT}': f'http://127.0.0.1:{PORT}'}
+PUBLIC_HOST = (os.environ.get('PUBLIC_HOST') or os.environ.get('RENDER_EXTERNAL_HOSTNAME') or '').strip().lower()
+if HOSTED:   # on a web host the editor only answers on its public https address
+    ORIGINS = {PUBLIC_HOST: 'https://' + PUBLIC_HOST} if PUBLIC_HOST else {}
+HOSTS = set(ORIGINS)
+DATA = Path(os.environ['DATA_DIR']) if os.environ.get('DATA_DIR') else ROOT
+CONTENT = DATA / 'content.json'
+NOINDEX = os.environ.get('NOINDEX') == '1'
 
 # ---- Studio editor login -------------------------------------------------
 # The password is never stored. .env (next to this file, outside the served
@@ -47,8 +67,11 @@ def read_env():
                 values[key.strip()] = value.strip().strip('"\'')
     return values
 
+def password_hash():
+    return os.environ.get('ADMIN_PASSWORD_HASH') or read_env().get('ADMIN_PASSWORD_HASH', '')
+
 def check_password(password):
-    stored = read_env().get('ADMIN_PASSWORD_HASH', '')
+    stored = password_hash()
     try:
         kind, n, r, p, salt, expected = stored.split('$')
         if kind != 'scrypt':
@@ -78,9 +101,16 @@ class Portfolio(SimpleHTTPRequestHandler):
 
     def same_site(self):
         """Requests that change things must come from this site's own pages."""
-        host = self.headers.get('Host')
-        return (host in HOSTS and self.headers.get('Origin') == 'http://' + host
+        host = (self.headers.get('Host') or '').lower()
+        return (host in ORIGINS and self.headers.get('Origin') == ORIGINS[host]
                 and self.headers.get('X-Portfolio-Editor') == 'local')
+
+    def secure(self):
+        return ORIGINS.get((self.headers.get('Host') or '').lower(), '').startswith('https:')
+
+    def cookie(self, value, age):
+        return (f'dc_session={value}; HttpOnly; SameSite=Strict; Path=/; Max-Age={age}'
+                + ('; Secure' if self.secure() else ''))
 
     def session_token(self):
         for part in self.headers.get('Cookie', '').split(';'):
@@ -130,11 +160,23 @@ class Portfolio(SimpleHTTPRequestHandler):
         with AUTH_LOCK:
             FAILURES.clear()
             SESSIONS[token] = now + SESSION_HOURS * 3600
-        self.reply(204, f'dc_session={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age={SESSION_HOURS * 3600}')
+        self.reply(204, self.cookie(token, SESSION_HOURS * 3600))
 
     def do_GET(self):
+        if HOSTED and self.headers.get('X-Forwarded-Proto') == 'http' and PUBLIC_HOST:
+            self.send_response(301)
+            self.send_header('Location', 'https://' + PUBLIC_HOST + self.path)
+            self.send_header('Content-Length', '0')
+            return self.end_headers()
         if self.path == '/api/session':
             return self.reply(204 if self.logged_in() else 401)
+        if self.path.split('?')[0] == '/content.json' and DATA != ROOT:
+            body = CONTENT.read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            return self.wfile.write(body)
         if self.path == '/favicon.ico':
             self.path = '/mark.svg'
         super().do_GET()
@@ -145,7 +187,11 @@ class Portfolio(SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header('X-Content-Type-Options','nosniff')
         self.send_header('Cache-Control','no-cache')
-        if self.path == '/content.json' and self.headers.get('Host') in HOSTS:
+        if NOINDEX:
+            self.send_header('X-Robots-Tag','noindex, nofollow')
+        if self.secure():
+            self.send_header('Strict-Transport-Security','max-age=31536000')
+        if self.path.split('?')[0] == '/content.json' and (self.headers.get('Host') or '').lower() in HOSTS:
             self.send_header('X-Portfolio-Editor','local')
         super().end_headers()
 
@@ -157,12 +203,12 @@ class Portfolio(SimpleHTTPRequestHandler):
         if self.path == '/api/logout':
             with AUTH_LOCK:
                 SESSIONS.pop(self.session_token(), None)
-            return self.reply(204, 'dc_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0')
+            return self.reply(204, self.cookie('', 0))
         if self.path != '/content.json':
             return self.send_error(404)
         if not self.logged_in():
             return self.send_error(401)
-        target = ROOT / 'content.json'
+        target = CONTENT
         try:
             length = int(self.headers.get('Content-Length', '0'))
             if not 0 < length < 50 * 1024**2:
@@ -178,9 +224,9 @@ class Portfolio(SimpleHTTPRequestHandler):
                     return self.send_error(409)
                 if doc['revision'] <= int(self.headers['If-Match']):
                     return self.send_error(409)
-                with NamedTemporaryFile(dir=ROOT.parent, delete=False) as new:
+                with NamedTemporaryFile(dir=DATA if DATA != ROOT else ROOT.parent, delete=False) as new:
                     new.write(json.dumps(doc, ensure_ascii=False, indent=2).encode('utf-8'))
-                (ROOT.parent / 'content.previous.json').write_bytes(current)
+                ((DATA if DATA != ROOT else ROOT.parent) / 'content.previous.json').write_bytes(current)
                 os.replace(new.name, target)
         except (ValueError, TypeError):
             return self.send_error(400)
@@ -195,6 +241,17 @@ if __name__ == '__main__':
         sys.exit(0)
     if not (ROOT / 'index.html').is_file():
         raise FileNotFoundError(ROOT / 'index.html')
+    if HOSTED:
+        if DATA != ROOT and not CONTENT.is_file():
+            DATA.mkdir(parents=True, exist_ok=True)
+            CONTENT.write_bytes((ROOT / 'content.json').read_bytes())
+        print(f"Dragana Crnjak  |  serving on port {PORT} for {PUBLIC_HOST or '(no PUBLIC_HOST set: editor off)'}", flush=True)
+        print(f"Content file: {CONTENT}", flush=True)
+        if not password_hash():
+            print('ADMIN_PASSWORD_HASH is not set: the studio editor cannot log in.', flush=True)
+        with ThreadingHTTPServer(('0.0.0.0', PORT), partial(Portfolio, directory=str(ROOT))) as server:
+            server.serve_forever()
+        sys.exit(0)
     checking = '--check' in sys.argv
     try:
         server = ThreadingHTTPServer(('127.0.0.1', PORT), partial(Portfolio, directory=str(ROOT)))
@@ -207,7 +264,7 @@ if __name__ == '__main__':
         sys.exit(0)
     with server:
         print(f"Dragana Crnjak  |  {URL}",flush=True)
-        if not read_env().get('ADMIN_PASSWORD_HASH'):
+        if not password_hash():
             print('Studio editor login is off: run  python preview.py --set-password  to choose a password.', flush=True)
         if checking:
             threading.Thread(target=server.serve_forever,daemon=True).start()
