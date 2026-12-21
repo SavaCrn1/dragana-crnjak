@@ -1,0 +1,68 @@
+{
+  "format": "dragana-portfolio-v1",
+  "revision": 0,
+  "profile": {
+    "bio": "Dragana Crnjak is a Serbian American artist based in Youngstown, Ohio. She paints, draws, and makes large-scale works directly on gallery walls. Born in Bosnia and Herzegovina, she moved to the United States in 1997.\n\nCrnjak earned a BFA at the University of Akron and an MFA in Painting and Printmaking at Virginia Commonwealth University. She teaches painting and drawing at Youngstown State University, where she is a professor of art.\n\nHer work has received four Individual Excellence Awards from the Ohio Arts Council and a professional fellowship from the Virginia Museum of Fine Arts.",
+    "statement": "“I am especially drawn to the space between memory and anticipation, where an image feels both remembered and still emerging.”",
+    "attribution": "From the artist’s statement for Forest",
+    "statementUrl": "https://www.medicimuseum.art/new-page-1",
+    "email": "draganacrnjak@gmail.com",
+    "instagram": "draganacrnjakstudio",
+    "portrait": "portrait.webp"
+  },
+  "news": [
+    {
+      "type": "Article",
+      "date": "2026-11-09",
+      "title": "Steven Litt reviews Forest",
+      "source": "Ideastream Public Media",
+      "image": "p9",
+      "url": "https://www.ideastream.org/arts-culture/2026-11-09/review-medici-museum-show-of-dragana-crnjaks-landscape-paintings-is-a-breakout-success"
+    },
+    {
+      "type": "Exhibition",
+      "date": "2026-09-10",
+      "title": "Forest at the Medici Museum of Art",
+      "source": "Medici Museum of Art",
+      "image": "p5",
+      "url": "https://www.medicimuseum.art/new-page-1"
+    },
+    {
+      "type": "Group show",
+      "date": "2026-05-22",
+      "title": "Rockford Midwestern Biennial",
+      "source": "Rockford Art Museum",
+      "image": "p8",
+      "poster": "Midwestern\nBiennial",
+      "url": "https://rockfordartmuseum.org/exhibitions/midwestern-biennial/"
+    },
+    {
+      "type": "Video",
+      "date": "2026-05-02",
+      "title": "A curator’s tour of Shared State",
+      "source": "Ohio Arts Council’s Riffe Gallery",
+      "image": "p14",
+      "url": "https://www.youtube.com/watch?v=vn8ClTVsgnE"
+    },
+    {
+      "type": "Group show",
+      "date": "2026-04-18",
+      "title": "No Guarantees at Trumbull Art Gallery",
+      "source": "Trumbull Art Gallery",
+      "image": "p16",
+      "poster": "No\nGuarantees",
+      "url": "https://www.trumbullartgallery.com/2023-26-gallery-schedule"
+    },
+    {
+      "type": "Grant",
+      "date": "2023-02-07",
+      "title": "Ohio Arts Council Individual Excellence Award",
+      "source": "Youngstown State University",
+      "image": "d1",
+      "poster": "Ohio Arts\nCouncil",
+      "url": "https://academics.ysu.edu/cliffe-college-of-creative-arts/events-news/cliffe-college-of-creative-arts-news/department-of-art-news/art-professor-wins-ohio-arts-council-individual-excellence-award"
+    }
+  ],
+  "edits": {},
+  "cv": null
+}

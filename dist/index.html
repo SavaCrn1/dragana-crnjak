@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Explore paintings, drawings, and site-specific works by Serbian-American artist Dragana Crnjak. View the exhibition archive, biography, and studio contact information.">
+  <title>Dragana Crnjak — Gallery</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="art/p0.webp">
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="responsive.css">
+  <script defer src="works.js"></script>
+  <script defer src="resume.js"></script>
+  <script defer src="spiral.js"></script>
+  <script defer src="content.js"></script>
+</head>
+<body data-page="home">
+  <a class="skip" href="#main">Skip to content</a>
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
+    <symbol id="instagram" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.6"/><circle cx="17.8" cy="6.3" r="1.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+    <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6m-11-14v6m-3-3h6"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" height="13" width="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1"/></symbol>
+    <symbol id="print-icon" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 18H2V8h20v10h-4M6 14h12v7H6zM17 11h1"/></symbol>
+  </svg>
+  <header class="mast">
+    <a class="wordmark" href="#home" aria-label="Dragana Crnjak home">Dragana Crnjak</a>
+    <nav id="nav" aria-label="Main navigation">
+      <a href="#works">Archive</a><a href="#about">About</a><a href="#news">News</a><a href="#contact">Contact</a>
+      <a class="insta" href="https://www.instagram.com/draganacrnjakstudio/" target="_blank" rel="noopener" aria-label="Dragana Crnjak Studio on Instagram"><svg><use href="#instagram"/></svg></a>
+    </nav>
+    <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Open menu"><i></i><i></i></button>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="sheet" id="home">
+      <div class="page-heading"><h1>Recent paintings</h1>
+      </div>
+      <div id="paintings"></div>
+      <a class="textlink" href="#works">View the full archive <span aria-hidden="true">→</span></a>
+    </section>
+    <section class="sheet" id="news" hidden>
+      <div class="page-heading"><h1>News</h1></div>
+      <div id="stories"></div>
+    </section>
+    <section id="gallery" aria-label="Selected works" hidden>
+      <h1 class="sr">Dragana Crnjak — Selected works</h1>
+      <div class="room">
+      <div class="stage" id="stage" role="group" aria-label="Selected works"></div>
+      <div class="gallery-bar">
+        <div id="caption" class="caption" aria-live="polite" aria-atomic="true">
+          <span id="caption-text"></span>
+        </div>
+        <div class="pager">
+          <button id="previous" class="circle" aria-label="Previous work"><svg><use href="#prev"/></svg></button>
+          <div class="counter"><span id="current">01</span><span class="track"><span id="progress"></span></span><span id="total">12</span></div>
+          <button id="next-work" class="circle" aria-label="Next work"><svg><use href="#next"/></svg></button>
+        </div>
+        <div class="tools">
+          <button class="expand" id="enlarge" aria-label="Enlarge artwork" title="Enlarge artwork"><svg><use href="#expand"/></svg></button>
+          <a href="#home" class="all"><svg><use href="#grid"/></svg>Grid view</a>
+        </div>
+      </div>
+      </div>
+    </section>
+    <section class="sheet" id="works" hidden>
+      <div class="page-heading"><h1>Archive</h1>
+        <label class="search"><svg><use href="#search"/></svg><input id="query" type="search" placeholder="Search works" aria-label="Search by title, medium, year or venue"></label>
+      </div>
+      <div class="filter-line">
+        <div class="filters" role="group" aria-label="Filter by collection">
+          <button data-cat="-1" aria-pressed="true">All</button>
+          <button data-cat="0" aria-pressed="false">Paintings</button>
+          <button data-cat="1" aria-pressed="false">Drawings</button>
+          <button data-cat="2" aria-pressed="false">Site-specific</button>
+        </div>
+        <label class="year-filter"><select id="year" aria-label="Filter by year"><option value="">All years</option></select><svg><use href="#next"/></svg></label>
+      </div>
+      <div id="results" class="sr" role="status"></div>
+      <div id="collection"></div>
+      <div id="empty" hidden><p>No works match those filters.</p><button class="textlink reset">Clear filters</button></div>
+      <button id="load" class="outline">More works</button>
+    </section>
+    <section class="sheet" id="about" hidden>
+      <div class="page-heading"><h1>About</h1></div>
+      <div class="profile">
+        <div class="bio"><div id="biography"></div><a class="textlink" href="#cv">Curriculum vitae ↗</a></div>
+        <figure class="portrait"><img src="portrait.webp" alt="Dragana Crnjak" width="720" height="720" id="portrait"><figcaption><a href="https://ysu.edu/people/dragana-crnjak" target="_blank" rel="noopener">Youngstown State University</a></figcaption></figure>
+        <div class="statement"><h2>Artist statement</h2><div id="statement"></div><a id="statement-link" class="textlink" target="_blank" rel="noopener"></a></div>
+        <div class="about-contact"><h2>Contact</h2><a class="textlink email"></a><a class="textlink instagram" target="_blank" rel="noopener">Instagram ↗</a></div>
+      </div>
+    </section>
+    <section class="sheet" id="cv" hidden>
+      <div class="page-heading"><h1>Curriculum vitae</h1><button class="outline" id="print"><svg><use href="#print-icon"/></svg>Print / Save PDF</button></div>
+      <div class="cv-body"><nav aria-label="CV sections" id="cv-nav"></nav><div id="entries"></div></div>
+    </section>
+    <section class="sheet split" id="contact" hidden>
+      <div class="prose">
+        <h1>Contact</h1>
+        <p class="lede">For artwork, exhibition, and studio inquiries, contact Dragana directly.</p>
+        <div class="contact-line"><div><span>Email</span><a href="mailto:draganacrnjak@gmail.com">draganacrnjak@gmail.com</a></div><button id="copy-email" title="Copy email address" aria-label="Copy email address"><svg><use href="#copy"/></svg></button></div>
+        <div class="contact-line"><div><span>Instagram</span><a href="https://www.instagram.com/draganacrnjakstudio/" target="_blank" rel="noopener">@draganacrnjakstudio</a></div><svg><use href="#instagram"/></svg></div>
+        <span class="copy-status" role="status"></span>
+      </div>
+      <figure class="feature" data-work="p0" data-view="0"></figure>
+    </section>
+  </main>
+  <footer><small>© 2026 Dragana Crnjak</small><a href="#works">Archive</a><a href="#cv">CV</a><a href="#contact">Contact</a><a id="edit-site" class="login" href="admin.html" rel="nofollow">Log in</a></footer>
+  <dialog id="viewer" aria-labelledby="art-title">
+    <div class="view-grid">
+      <div class="view-top"><span id="view-count"></span><button id="zoom-btn" aria-label="Zoom in" title="Zoom in"><svg><use href="#zoom"/></svg></button><button id="close-view" aria-label="Close viewer" autofocus><svg><use href="#close"/></svg></button></div>
+      <div id="art-space">
+        <img id="large" draggable="false" alt="">
+      </div>
+      <button id="view-prev" class="circle" aria-label="Previous artwork"><svg><use href="#prev"/></svg></button>
+      <button id="view-next" class="circle" aria-label="Next artwork"><svg><use href="#next"/></svg></button>
+      <div class="view-bottom">
+        <div class="details" aria-live="polite" aria-atomic="true">
+          <h2 id="art-title"></h2><p id="medium"></p><p id="location"></p>
+        </div>
+        <div id="views" role="group" aria-label="Views of this work"></div>
+        <a class="textlink" id="inquire" href="mailto:draganacrnjak@gmail.com">Inquire about this work</a>
+      </div>
+    </div>
+  </dialog>
+  <noscript><p>Enable JavaScript to explore the interactive gallery. <a href="https://draganacrnjak.com/WebSiteFiles/artwork.html">Visit the original archive</a></p></noscript>
+</body>
+</html>
+
+

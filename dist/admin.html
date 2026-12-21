@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Studio editor — Dragana Crnjak</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+  <script defer src="works.js"></script>
+  <script defer src="resume.js"></script>
+  <script defer src="content.js"></script>
+</head>
+<body>
+<header class="mast">
+  <a class="wordmark" href="./">Dragana Crnjak</a>
+  <div class="mast-links">
+    <a class="preview" href="./" target="_blank" rel="noopener">View site ↗</a>
+    <button id="logout" type="button" hidden>Log out</button>
+  </div>
+</header>
+<main id="editor">
+  <p id="notice" role="status">Loading…</p>
+
+  <section id="login" hidden>
+    <form id="login-form">
+      <h1>Studio editor</h1>
+      <p>Enter your password to edit the website.</p>
+      <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+      <button class="primary" type="submit">Log in</button>
+      <p id="login-error" role="alert"></p>
+    </form>
+  </section>
+
+  <div id="desk" hidden>
+    <div class="desk-head">
+      <h1>Studio editor</h1>
+      <nav id="tabs" aria-label="What to edit">
+        <button type="button" data-tab="art">Artworks</button>
+        <button type="button" data-tab="news">News</button>
+        <button type="button" data-tab="cv">CV</button>
+        <button type="button" data-tab="about">About &amp; contact</button>
+        <button type="button" data-tab="menu">Menu</button>
+      </nav>
+    </div>
+    <div id="view"></div>
+    <section class="storage">
+      <div><h2>Publishing</h2><p id="storage-note"></p></div>
+      <div class="storage-buttons">
+        <button id="export" type="button">Download site file</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div id="savebar" hidden>
+  <p id="state" role="status"></p>
+  <button id="undo" type="button">Undo changes</button>
+  <button id="save" type="button" class="primary">Save changes</button>
+</div>
+
+<dialog id="panel" aria-labelledby="panel-title">
+  <div class="panel-head">
+    <h2 id="panel-title"></h2>
+    <button id="panel-done" type="button" class="primary">Done</button>
+  </div>
+  <div id="panel-body"></div>
+  <div class="panel-foot"><button id="panel-delete" type="button" class="danger"></button></div>
+</dialog>
+</body>
+</html>
