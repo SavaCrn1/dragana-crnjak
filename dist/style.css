@@ -146,3 +146,4 @@ footer{gap:24px;padding:38px var(--gutter);border-top:1px solid var(--line);font
 footer small{margin-right:auto;color:var(--muted);font-size:.9rem}
 footer .login{margin-left:clamp(8px,2vw,32px);padding-left:clamp(16px,2vw,32px);border-left:1px solid var(--line);color:var(--muted)}
 
+.test-note{background:#fff6dd;border-bottom:1px solid #ecd48f;color:#5c4300;padding:10px var(--gutter);font-size:.95rem}.test-note a{text-decoration:underline;margin-left:8px}

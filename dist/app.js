@@ -228,7 +228,12 @@ $('copy-email').onclick=async()=>{
   setTimeout(()=>status.textContent='',3200);
 };
 const details=site.profile;
-if(sessionStorage.getItem('dc-admin')==='yes')$('edit-site').textContent='Studio editor';
+if(sessionStorage.getItem('dc-admin')==='yes'||testDraft)$('edit-site').textContent='Studio editor';
+if(testDraft){
+  const note=document.createElement('p');note.className='test-note';
+  note.innerHTML='You’re viewing your <strong>test changes</strong> (only in this browser). <a href="admin.html">Keep editing</a>';
+  document.body.prepend(note);
+}
 if(Array.isArray(site.menu)){
   const insta=document.querySelector('#nav .insta'),names={works:'Archive',about:'About',news:'News',contact:'Contact',cv:'CV'};
   all('#nav a:not(.insta)').forEach(a=>a.remove());

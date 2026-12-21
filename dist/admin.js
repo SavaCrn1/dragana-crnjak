@@ -19,11 +19,7 @@ $('notice').hidden=true;
 gate();
 
 async function gate(){
-  if(!serverEditable){
-    sessionStorage.removeItem('dc-admin');
-    $('login').hidden=false;$('login-form').innerHTML='<h1>Studio editor</h1><p>The editor isn’t available at this address. Use the website address you were given for editing, or open <strong>Start-Gallery</strong> on the studio computer.</p><a class="btn" href="./">Back to the website</a>';
-    return;
-  }
+  if(!serverEditable)return startEditor(true);   // test mode: nothing to protect
   const r=await fetch('api/session',{cache:'no-store'}).catch(()=>null);
   if(r&&r.status===204){sessionStorage.setItem('dc-admin','yes');return startEditor()}
   sessionStorage.removeItem('dc-admin');
@@ -146,10 +142,11 @@ async function readPicture(file){
 }
 
 /* ---------- Editor ---------- */
-function startEditor(){
+function startEditor(testMode=false){
   let draft,dirty=false,writing=false,tab='art',artCat=-1,artQuery='',openCv=new Set(),panelClose=null;
   const view=$('view'),panel=$('panel'),body=$('panel-body');
-  $('desk').hidden=false;$('savebar').hidden=false;$('logout').hidden=false;
+  $('desk').hidden=false;$('savebar').hidden=false;$('logout').hidden=testMode;
+  $('test-banner').hidden=!testMode;$('forget').hidden=!testMode;
 
   function reset(){
     draft={works:clone(works),news:clone(site.news),cv:clone(resume),profile:clone(site.profile),menu:clone(site.menu||DEFAULT_MENU)};
@@ -164,7 +161,9 @@ function startEditor(){
     $('save').disabled=!dirty||writing;$('undo').disabled=!dirty||writing;
   }
   function storageNote(){
-    $('storage-note').textContent='Save changes updates the website straight away. Download the site file now and then to keep a backup.';
+    $('storage-note').textContent=testMode
+      ?'Test mode: Save changes keeps your edits in this browser only, so you can see them on the website here. Nobody else sees them. When you are happy, click Download site file and send that file to Sava.'
+      :'Save changes updates the website straight away. Download the site file now and then to keep a backup.';
   }
   addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 
@@ -457,10 +456,14 @@ function startEditor(){
       copy.revision=Math.max(Date.now(),site.revision+1,fileRevision+1);
       const text=JSON.stringify(copy,null,2);
       if(new Blob([text]).size>49*1024**2)throw Error('The website content is too large. Try removing some uploaded pictures.');
-      const r=await fetch('content.json',{method:'POST',body:text,credentials:'same-origin',headers:{'Content-Type':'application/json','X-Portfolio-Editor':'local','If-Match':String(fileRevision)}});
-      if(r.status===401)throw Error('Your login has expired. Open the website in a new tab, log in again, then come back here and click Save.');
-      if(r.status===409)throw Error('The website was changed in another window. Reload this page before saving again.');
-      if(!r.ok)throw Error('The website could not be saved (error '+r.status+'). Your changes are still here.');
+      if(testMode){
+        try{await localContent('put',copy)}catch{throw Error('This browser could not store your changes. Try removing some uploaded pictures.')}
+      }else{
+        const r=await fetch('content.json',{method:'POST',body:text,credentials:'same-origin',headers:{'Content-Type':'application/json','X-Portfolio-Editor':'local','If-Match':String(fileRevision)}});
+        if(r.status===401)throw Error('Your login has expired. Open the website in a new tab, log in again, then come back here and click Save.');
+        if(r.status===409)throw Error('The website was changed in another window. Reload this page before saving again.');
+        if(!r.ok)throw Error('The website could not be saved (error '+r.status+'). Your changes are still here.');
+      }
       fileRevision=copy.revision;site=copy;
       works.splice(0,works.length,...clone(copy.works));
       resume.splice(0,resume.length,...clone(copy.cv));
@@ -474,7 +477,7 @@ function startEditor(){
   $('save').onclick=async()=>{
     const issue=problems();
     if(issue){state(issue[0],'error');issue[1]();return}
-    if(await write(buildSite()))state('Saved. The website is updated.','ok');
+    if(await write(buildSite()))state(testMode?'Saved in this browser. Click “View site” to see your changes.':'Saved. The website is updated.','ok');
   };
   $('undo').onclick=()=>{if(confirm('Undo all changes since you last saved?')){reset();render()}};
   $('export').onclick=()=>{
@@ -482,6 +485,10 @@ function startEditor(){
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([JSON.stringify(site,null,2)],{type:'application/json'}));
     a.download='content.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+  };
+  $('forget').onclick=async()=>{
+    if(!confirm('Throw away all your test changes and go back to the original website?'))return;
+    await localContent('delete').catch(()=>{});dirty=false;location.reload();
   };
   $('logout').onclick=async()=>{
     if(dirty&&!confirm('You have unsaved changes. Log out anyway?'))return;
