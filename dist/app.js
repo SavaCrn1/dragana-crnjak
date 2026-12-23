@@ -249,7 +249,6 @@ $('statement-link').href=safeUrl(details.statementUrl);
 $('statement-link').textContent=details.attribution;
 if(isPicture(details.portrait)){
   $('portrait').src=details.portrait;
-  document.querySelector('.portrait figcaption').hidden=true;
 }
 all('.email,#contact [href^="mailto:"]').forEach(a=>{a.href='mailto:'+details.email;a.textContent=details.email});
 all('.insta,.instagram,#contact [href*="instagram.com"]').forEach(a=>{
